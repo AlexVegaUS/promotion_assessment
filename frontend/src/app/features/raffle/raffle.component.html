@@ -1,0 +1,74 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Raffle</h1>
+      <p class="page-subtitle">Run the parking allocation raffle</p>
+    </div>
+  </div>
+
+  <!-- Pre-flight Info -->
+  <div class="info-grid">
+    <div class="info-card glass-card">
+      <div class="info-icon" style="color: #a78bfa">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </div>
+      <span class="info-value">{{ residentFacade.meta().total }}</span>
+      <span class="info-label">Active Residents</span>
+    </div>
+    <div class="info-card glass-card">
+      <div class="info-icon" style="color: #22d3ee">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="m16 8 5 3v8"/></svg>
+      </div>
+      <span class="info-value">{{ raffleFacade.parkingSpots().length }}</span>
+      <span class="info-label">Available Spots</span>
+    </div>
+  </div>
+
+  <!-- Run Button -->
+  <div class="run-section glass-card">
+    <div class="run-content">
+      <h2 class="run-title">Execute Raffle</h2>
+      <p class="run-desc">Randomly allocate parking spots to residents using the weighted fairness algorithm. Previous non-winners have a higher chance.</p>
+      <button
+        class="run-btn"
+        [disabled]="raffleFacade.isRunning()"
+        (click)="showConfirm = true"
+      >
+        @if (raffleFacade.isRunning()) {
+          <span class="spinner"></span>
+          Running Raffle...
+        } @else {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Run Raffle Now
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  @if (raffleFacade.currentSession()) {
+    <div class="results-section">
+      <h2 class="section-title">Latest Results</h2>
+      <div class="results-grid">
+        @for (result of raffleFacade.currentSession()!.results; track result.id) {
+          <div class="result-card glass-card" style="animation-delay: {{ $index * 80 }}ms">
+            <div class="result-spot">{{ result.parkingSpot.label }}</div>
+            <div class="result-info">
+              <span class="result-name">{{ result.user.name }}</span>
+              <span class="result-email">{{ result.user.email }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<app-confirm-modal
+  [visible]="showConfirm"
+  title="Run Raffle"
+  message="This will randomly assign parking spots to all active residents. Are you sure you want to proceed?"
+  confirmText="Run Raffle"
+  (confirm)="onRunRaffle()"
+  (cancel)="showConfirm = false"
+/>

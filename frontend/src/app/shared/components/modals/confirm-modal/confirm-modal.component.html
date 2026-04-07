@@ -1,0 +1,19 @@
+@if (visible()) {
+  <div class="modal-backdrop" (click)="cancel.emit()">
+    <div class="modal-content glass-card" (click)="$event.stopPropagation()">
+      <div class="modal-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+          <line x1="12" x2="12" y1="9" y2="13"/>
+          <line x1="12" x2="12.01" y1="17" y2="17"/>
+        </svg>
+      </div>
+      <h3 class="modal-title">{{ title() }}</h3>
+      <p class="modal-message">{{ message() }}</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" (click)="cancel.emit()">Cancel</button>
+        <button class="btn-danger" (click)="confirm.emit()">{{ confirmText() }}</button>
+      </div>
+    </div>
+  </div>
+}

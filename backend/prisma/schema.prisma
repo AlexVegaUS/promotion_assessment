@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("RESIDENT")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  raffleResults RaffleResult[]
+  auditLogs    AuditLog[]
+}
+
+model ParkingSpot {
+  id        String   @id @default(uuid())
+  label     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  raffleResults RaffleResult[]
+}
+
+model RaffleSession {
+  id               String   @id @default(uuid())
+  triggeredBy      String
+  nextScheduledRun DateTime?
+  createdAt        DateTime @default(now())
+
+  results RaffleResult[]
+}
+
+model RaffleResult {
+  id              String @id @default(uuid())
+  sessionId       String
+  userId          String
+  parkingSpotId   String
+
+  session     RaffleSession @relation(fields: [sessionId], references: [id])
+  user        User          @relation(fields: [userId], references: [id])
+  parkingSpot ParkingSpot   @relation(fields: [parkingSpotId], references: [id])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  action       String
+  performedBy  String
+  details      String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [performedBy], references: [id])
+}
+
+model ScheduleConfig {
+  id               String   @id @default("raffle-schedule")
+  nextScheduledRun DateTime
+  intervalMonths   Int      @default(3)
+  updatedAt        DateTime @updatedAt
+}

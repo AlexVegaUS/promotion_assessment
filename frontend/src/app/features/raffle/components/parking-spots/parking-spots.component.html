@@ -1,0 +1,65 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Parking Spots</h1>
+      <p class="page-subtitle">Manage available parking spaces</p>
+    </div>
+    <button class="btn-primary" (click)="showForm = true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+      Add Spot
+    </button>
+  </div>
+
+  @if (showForm) {
+    <div class="form-card glass-card">
+      <h3 class="form-title">{{ editingId ? 'Edit Spot' : 'New Parking Spot' }}</h3>
+      <form (submit)="onSubmit($event)" class="form-inline">
+        <div class="field">
+          <label class="field-label">Label</label>
+          <input class="input-field" placeholder="e.g. A1, B2" [value]="formLabel" (input)="formLabel = $any($event.target).value" required />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" (click)="resetForm()">Cancel</button>
+          <button type="submit" class="btn-primary">{{ editingId ? 'Update' : 'Create' }}</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="spots-grid">
+    @for (spot of facade.parkingSpots(); track spot.id) {
+      <div class="spot-card glass-card" [class.spot-inactive]="!spot.isActive">
+        <div class="spot-label">{{ spot.label }}</div>
+        <span class="badge" [class.badge--active]="spot.isActive" [class.badge--inactive]="!spot.isActive">
+          {{ spot.isActive ? 'Active' : 'Inactive' }}
+        </span>
+        @if (spot.isActive) {
+          <div class="spot-actions">
+            <button class="icon-btn" (click)="startEdit(spot)" title="Edit">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            </button>
+            <button class="icon-btn icon-btn--danger" (click)="confirmDelete(spot)" title="Delete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+            </button>
+          </div>
+        }
+      </div>
+    } @empty {
+      <div class="empty-state glass-card">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color: var(--text-muted)">
+          <rect x="1" y="3" width="15" height="13" rx="2"/><path d="m16 8 5 3v8"/>
+        </svg>
+        <p>No parking spots configured yet.</p>
+      </div>
+    }
+  </div>
+</div>
+
+<app-confirm-modal
+  [visible]="showDeleteConfirm"
+  title="Delete Parking Spot"
+  [message]="'Remove spot ' + (deletingSpot?.label || '') + '? It will be excluded from future raffles.'"
+  confirmText="Delete"
+  (confirm)="onDeleteConfirm()"
+  (cancel)="showDeleteConfirm = false"
+/>
